@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Personal Student Performance Analyzer</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body{font-family:Arial,sans-serif;margin:0;background:#f4f7fb;color:#172033}
+    main{max-width:1100px;margin:auto;padding:28px 18px}.hero{background:#173b73;color:white;border-radius:16px;padding:24px;margin-bottom:18px}
+    .layout{display:grid;grid-template-columns:320px 1fr;gap:18px}.panel{background:white;border-radius:14px;padding:20px;box-shadow:0 4px 16px #17203318}
+    label{display:block;font-weight:600;font-size:14px;margin-top:12px}input{width:100%;box-sizing:border-box;padding:10px;margin-top:5px;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+    button{width:100%;margin-top:18px;padding:12px;border:0;border-radius:8px;background:#1769d1;color:white;font-weight:700;font-size:15px;cursor:pointer}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}.metric{background:#eef5ff;padding:14px;border-radius:10px}.metric b{display:block;font-size:24px;margin-top:5px}
+    .charts{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.chart{min-height:280px}.note{font-size:13px;color:#586579}@media(max-width:800px){.layout,.charts{grid-template-columns:1fr}.metrics{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<main>
+  <section class="hero"><h1>Personal Student Performance Analyzer</h1><p>Enter your own information. This section is separate from the class dataset.</p></section>
+  <div class="layout">
+    <section class="panel"><h2>Your profile</h2>
+      <label>Name<input id="name" placeholder="e.g. Rudraksh Kumbhar"></label>
+      <label>Student ID<input id="studentId" type="number" placeholder="101"></label>
+      <label>Mathematics<input class="mark" id="math" type="number" min="0" max="100" value="0"></label>
+      <label>Computer Science<input class="mark" id="cs" type="number" min="0" max="100" value="0"></label>
+      <label>Physics<input class="mark" id="physics" type="number" min="0" max="100" value="0"></label>
+      <label>Chemistry<input class="mark" id="chemistry" type="number" min="0" max="100" value="0"></label>
+      <label>English<input class="mark" id="english" type="number" min="0" max="100" value="0"></label>
+      <label>Daily study hours<input id="hours" type="number" min="0" step="0.1" value="0"></label>
+      <label>Attendance percentage<input id="attendance" type="number" min="0" max="100" value="0"></label>
+      <button id="analyze">Analyze my profile</button><p class="note">Your data stays in this browser page and is not uploaded.</p>
+    </section>
+    <section class="panel"><h2 id="resultTitle">Your results will appear here</h2>
+      <div class="metrics"><div class="metric">Total marks<b id="total">—</b></div><div class="metric">Percentage<b id="percentage">—</b></div><div class="metric">Attendance<b id="attendanceResult">—</b></div></div>
+      <div class="charts"><div class="chart"><canvas id="subjectChart" aria-label="Subject marks chart"></canvas></div><div class="chart"><canvas id="pieChart" aria-label="Subject distribution pie chart"></canvas></div><div class="chart"><canvas id="hoursChart" aria-label="Study hours and percentage chart"></canvas></div><div class="chart"><canvas id="attendanceChart" aria-label="Attendance and percentage chart"></canvas></div></div>
+    </section>
+  </div>
+</main>
+<script>
+const labels=['Mathematics','Computer Science','Physics','Chemistry','English'];
+const ids=['math','cs','physics','chemistry','english']; let charts=[];
+function draw(type,id,data,options){const old=document.getElementById(id); const c=Chart.getChart(old); if(c)c.destroy(); charts.push(new Chart(old,{type,data,options}));}
+document.getElementById('analyze').addEventListener('click',()=>{
+  const name=document.getElementById('name').value.trim()||'Student'; const marks=ids.map(id=>Number(document.getElementById(id).value)||0); const hours=Number(document.getElementById('hours').value)||0; const attendance=Number(document.getElementById('attendance').value)||0; const total=marks.reduce((a,b)=>a+b,0); const pct=total/marks.length;
+  document.getElementById('resultTitle').textContent=name+' — personal analysis'; document.getElementById('total').textContent=total+'/500'; document.getElementById('percentage').textContent=pct.toFixed(2)+'%'; document.getElementById('attendanceResult').textContent=attendance.toFixed(1)+'%';
+  const common={responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true}}};
+  draw('bar','subjectChart',{labels,datasets:[{label:'Your marks',data:marks,backgroundColor:'#3478d4'}]}, {...common,scales:{y:{beginAtZero:true,max:100}}});
+  draw('pie','pieChart',{labels,datasets:[{data:marks,backgroundColor:['#3478d4','#49a078','#e9b949','#d95d39','#7b61a8']}]},common);
+  draw('scatter','hoursChart',{datasets:[{label:'Your profile',data:[{x:hours,y:pct}],backgroundColor:'#d43b50',pointRadius:8}]},{...common,scales:{x:{title:{display:true,text:'Daily study hours'},beginAtZero:true},y:{title:{display:true,text:'Percentage'},min:0,max:100}}});
+  draw('scatter','attendanceChart',{datasets:[{label:'Your profile',data:[{x:attendance,y:pct}],backgroundColor:'#1769d1',pointRadius:8}]},{...common,scales:{x:{title:{display:true,text:'Attendance %'},min:0,max:100},y:{title:{display:true,text:'Percentage'},min:0,max:100}}});
+});
+</script>
+</body>
+</html>
